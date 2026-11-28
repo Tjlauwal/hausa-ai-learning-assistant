@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123d32">
+<title>Hausa AI Learning Assistant</title>
+<style>
+:root{--green:#123d32;--green2:#1d6b52;--lime:#d8f36a;--paper:#f5f7f2;--ink:#17231e;--muted:#66736c;--line:#e1e8e1;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:var(--green);color:white;padding:18px 18px 22px;border-radius:0 0 24px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:760px;margin:auto}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:14px;background:var(--lime);color:var(--green);display:grid;place-items:center;font-weight:900;font-size:19px}
+.brand strong{display:block;font-size:15px}.brand small{color:#c7d8d0}
+select,button,input,textarea{font:inherit}.lang{background:#244f43;color:white;border:1px solid #55766a;border-radius:10px;padding:8px}
+.hero{max-width:760px;margin:25px auto 0}.hero small{color:var(--lime);font-weight:700;letter-spacing:.08em}.hero h1{font-size:clamp(25px,6vw,36px);line-height:1.1;margin:8px 0}.hero p{color:#d5e2dc;margin:8px 0 0;max-width:560px}
+main{max-width:760px;margin:18px auto;padding:0 14px 90px}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px}.section-title h2{font-size:18px;margin:0}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.tile,.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:0 3px 12px #173c2a08}
+.tile{cursor:pointer;text-align:left;min-height:112px;color:var(--ink);transition:.15s}.tile:active{transform:scale(.98)}.tile .ico{font-size:23px}.tile strong{display:block;margin:9px 0 3px}.tile span:last-child{font-size:12px;color:var(--muted)}
+.panel{margin-top:12px}.view{display:none}.view.active{display:block}
+.back{border:0;background:#eaf1e9;color:var(--green);padding:8px 12px;border-radius:10px;margin-bottom:12px;font-weight:650}
+h3{margin:5px 0 8px}.field{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;outline:none}.field:focus{border-color:var(--green2)}
+.primary{border:0;background:var(--green2);color:white;padding:12px 16px;border-radius:12px;font-weight:700;cursor:pointer}.secondary{border:1px solid var(--line);background:white;color:var(--green);padding:10px 13px;border-radius:11px;font-weight:650}
+.row{display:flex;gap:8px}.row>*{min-width:0}.row input{flex:1}
+.chatlog{height:300px;overflow:auto;background:#f8faf7;border:1px solid var(--line);border-radius:13px;padding:12px;margin:12px 0;display:flex;flex-direction:column;gap:9px}
+.bubble{max-width:88%;padding:10px 12px;border-radius:13px;font-size:14px;line-height:1.45;white-space:pre-wrap}.bot{background:#e9f1e9;align-self:flex-start}.user{background:var(--green2);color:white;align-self:flex-end}
+.options{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.options button{font-size:13px}
+.quiz-option{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:11px;background:white}
+.quiz-option.selected{border-color:var(--green2);background:#edf5ee}.feedback{padding:10px;border-radius:10px;margin-top:10px;font-size:14px}
+.lesson{padding:12px;border:1px solid var(--line);border-radius:12px;margin:9px 0}.lesson p{margin:6px 0;color:var(--muted);font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+.navinner{max-width:760px;width:100%;display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom))}
+.navbtn{border:0;background:none;color:#69766f;font-size:11px;display:grid;gap:3px;justify-items:center;padding:4px 12px}.navbtn b{font-size:19px}.navbtn.active{color:var(--green2);font-weight:800}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.tag{display:inline-block;background:#eef5e8;color:#315a36;padding:4px 8px;border-radius:30px;font-size:11px;font-weight:700}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{min-height:130px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="brand"><div class="logo">HA</div><div><strong>Hausa AI Learning Assistant</strong><small id="subbrand">Learn • Practise • Grow</small></div></div>
+  <select class="lang" id="language" aria-label="Language"><option value="en">English</option><option value="ha">Hausa</option></select>
+ </div>
+ <div class="hero"><small id="eyebrow">YOUR LEARNING COMPANION</small><h1 id="welcome">Learn at your pace.<br>In your language.</h1><p id="intro">Ask questions, practise with quizzes, plan your study time and begin learning to code.</p></div>
+</header>
+<main>
+ <section id="home" class="view active">
+  <div class="section-title"><h2 id="toolsTitle">Learning tools</h2><span class="tag" id="version">FIRST MVP</span></div>
+  <div class="grid">
+   <button class="tile" data-view="tutor"><span class="ico">💬</span><strong id="tutorTitle">AI Tutor</strong><span id="tutorDesc">Ask a learning question</span></button>
+   <button class="tile" data-view="quiz"><span class="ico">🧠</span><strong id="quizTitle">Quick Quiz</strong><span id="quizDesc">Test your understanding</span></button>
+   <button class="tile" data-view="planner"><span class="ico">📅</span><strong id="plannerTitle">Study Planner</strong><span id="plannerDesc">Create a simple plan</span></button>
+   <button class="tile" data-view="coding"><span class="ico">💻</span><strong id="codingTitle">Coding Tutor</strong><span id="codingDesc">Start with programming</span></button>
+  </div>
+  <div class="section-title"><h2 id="startTitle">Start learning</h2></div>
+  <div class="panel"><h3 id="tipTitle">Today's learning tip</h3><p id="tipText">Study for 25 minutes, take a 5-minute break, then explain what you learned in your own words.</p><span class="tag" id="tipTag">25-minute focus</span></div>
+  <div class="panel" style="text-align:center;margin-top:14px">
+    <div style="font-size:12px;color:#66736c">DESIGNED &amp; DEVELOPED BY</div>
+    <strong style="display:block;color:#123d32;font-size:17px;margin-top:4px">Tajudeen Lauwali Nasarawa</strong>
+    <div style="font-size:12px;color:#66736c;margin-top:3px">Founder &amp; Developer · Hausa AI Learning Assistant</div>
+  </div>
+  <p class="note" style="margin:14px 4px" id="disclaimer">Prototype note: this first version works on your phone, but the tutor uses prepared learning responses. A secure AI service will be connected in the next development stage.</p>
+ </section>
+
+ <section id="tutor" class="view">
+  <button class="back" data-home>← <span id="back1">Home</span></button><h2 id="tutorHeading">AI Tutor</h2><p class="muted" id="tutorHelp">Ask a question about learning, computers or programming.</p>
+  <div class="options"><button class="secondary" data-prompt="Explain what a computer is">What is a computer?</button><button class="secondary" data-prompt="Explain the internet">What is the internet?</button><button class="secondary" data-prompt="What is programming?">What is programming?</button></div>
+  <div class="chatlog" id="chatlog"><div class="bubble bot" id="helloBubble">Sannu! Hello! Ask me a learning question. I can give basic explanations in English or Hausa.</div></div>
+  <div class="row"><input id="question" class="field" placeholder="Type your question..." /><button class="primary" id="send">Send</button></div>
+  <p class="note" id="tutorNote">This is a prototype tutor, not yet connected to a live AI model.</p>
+ </section>
+
+ <section id="quiz" class="view">
+  <button class="back" data-home>← <span id="back2">Home</span></button><h2 id="quizHeading">Quick Quiz</h2><p class="muted" id="quizHelp">Choose the correct answer.</p>
+  <div class="panel"><span class="tag" id="qCounter">Question 1 of 3</span><h3 id="qText" style="margin-top:14px"></h3><div id="answers"></div><div id="quizFeedback"></div><button class="primary" id="nextQ" style="margin-top:12px" disabled>Next question</button></div>
+ </section>
+
+ <section id="planner" class="view">
+  <button class="back" data-home>← <span id="back3">Home</span></button><h2 id="plannerHeading">Study Planner</h2><p class="muted" id="plannerHelp">Add a subject and the time you want to study.</p>
+  <div class="panel"><label for="subject" id="subjectLabel">Subject or topic</label><input id="subject" class="field" placeholder="e.g. Introduction to programming" style="margin:7px 0 12px"><label for="duration" id="durationLabel">Study duration</label><select id="duration" class="field" style="margin:7px 0 12px"><option value="15">15 minutes</option><option value="25" selected>25 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option></select><button class="primary" id="addPlan">Add to my plan</button></div>
+  <div class="panel"><h3 id="myPlan">My study plan</h3><div id="planList" class="muted">No study sessions yet.</div></div>
+ </section>
+
+ <section id="coding" class="view">
+  <button class="back" data-home>← <span id="back4">Home</span></button><h2 id="codingHeading">Coding Tutor</h2><p class="muted" id="codingHelp">A beginner-friendly introduction to programming.</p>
+  <div class="lesson"><span class="tag">LESSON 1</span><h3 id="lesson1Title">What is programming?</h3><p id="lesson1Text">Programming means giving a computer clear instructions to perform a task. These instructions are written using a programming language.</p></div>
+  <div class="lesson"><span class="tag">LESSON 2</span><h3 id="lesson2Title">Your first Python instruction</h3><p id="lesson2Text">The print() instruction displays information on the screen.</p><pre style="background:#17231e;color:#e5f3df;padding:13px;border-radius:10px;overflow:auto">print("Hello, world!")</pre></div>
+  <div class="lesson"><span class="tag">PRACTICE</span><h3 id="practiceTitle">Check your understanding</h3><p id="practiceText">What does print("Hello") do?</p><button class="secondary" id="reveal">Show answer</button><p id="practiceAnswer" hidden>It displays the word Hello on the screen.</p></div>
+ </section>
+<footer style="max-width:760px;margin:-65px auto 82px;padding:0 18px;text-align:center;color:#66736c;font-size:12px">
+  <div style="border-top:1px solid #e1e8e1;padding-top:14px">
+    © 2026 Hausa AI Learning Assistant<br>
+    Developed by <strong style="color:#123d32">Tajudeen Lauwali Nasarawa</strong>
+  </div>
+</footer>
+</main>
+<nav><div class="navinner"><button class="navbtn active" data-nav="home"><b>⌂</b><span id="navHome">Home</span></button><button class="navbtn" data-nav="tutor"><b>💬</b><span id="navTutor">Tutor</span></button><button class="navbtn" data-nav="quiz"><b>🧠</b><span id="navQuiz">Quiz</span></button><button class="navbtn" data-nav="planner"><b>▦</b><span id="navPlan">Plan</span></button></div></nav>
+<script>
+const $=id=>document.getElementById(id);
+let lang='en',qIndex=0,score=0,selected=-1;
+const words={
+ en:{sub:'Learn • Practise • Grow',eyebrow:'YOUR LEARNING COMPANION',welcome:'Learn at your pace.<br>In your language.',intro:'Ask questions, practise with quizzes, plan your study time and begin learning to code.',tools:'Learning tools',tutor:'AI Tutor',tutorD:'Ask a learning question',quiz:'Quick Quiz',quizD:'Test your understanding',planner:'Study Planner',plannerD:'Create a simple plan',coding:'Coding Tutor',codingD:'Start with programming',start:'Start learning',tip:'Today’s learning tip',tipText:'Study for 25 minutes, take a 5-minute break, then explain what you learned in your own words.',disclaimer:'Prototype note: this first version works on your phone, but the tutor uses prepared learning responses. A secure AI service will be connected in the next development stage.',ask:'Ask a question about learning, computers or programming.',send:'Send',placeholder:'Type your question...',tutorNote:'This is a prototype tutor, not yet connected to a live AI model.',quizHelp:'Choose the correct answer.',next:'Next question',plannerHelp:'Add a subject and the time you want to study.',subject:'Subject or topic',duration:'Study duration',add:'Add to my plan',myPlan:'My study plan',empty:'No study sessions yet.',codingHelp:'A beginner-friendly introduction to programming.',lesson1:'What is programming?',lesson1Text:'Programming means giving a computer clear instructions to perform a task. These instructions are written using a programming language.',lesson2:'Your first Python instruction',lesson2Text:'The print() instruction displays information on the screen.',practice:'Check your understanding',practiceText:'What does print("Hello") do?',reveal:'Show answer',answer:'It displays the word Hello on the screen.',home:'Home',navTutor:'Tutor',navQuiz:'Quiz',navPlan:'Plan'},
+ ha:{sub:'Koyi • Yi atisaye • Ci gaba',eyebrow:'MATAIMAKINKA NA KOYON ILIMI',welcome:'Koyi a lokacin da ya dace da kai.<br>A harshenka.',intro:'Yi tambayoyi, amsa jarabawa, tsara lokacin karatu, sannan ka fara koyon rubuta manhaja.',tools:'Kayan aikin koyo',tutor:'Malamin AI',tutorD:'Yi tambayar ilimi',quiz:'Gajeriyar Jarabawa',quizD:'Gwada fahimtarka',planner:'Tsarin Karatu',plannerD:'Kirkiri jadawalin karatu',coding:'Malamin Coding',codingD:'Fara koyon shirye-shirye',start:'Fara koyo',tip:'Shawarar karatu ta yau',tipText:'Yi karatu na minti 25, ka huta na minti 5, sannan ka bayyana abin da ka koya da kalmominka.',disclaimer:'Bayani: Wannan sigar farko tana aiki a waya, amma malamin yana amfani da amsoshin da aka tanada. Za a hada shi da ainihin AI a mataki na gaba.',ask:'Yi tambaya game da karatu, kwamfuta ko coding.',send:'Aika',placeholder:'Rubuta tambayarka...',tutorNote:'Wannan sigar gwaji ce; ba a hada ta da ainihin AI ba tukuna.',quizHelp:'Zabi amsar da ta dace.',next:'Tambaya ta gaba',plannerHelp:'Saka darasi da lokacin da kake son yin karatu.',subject:'Darasi ko batu',duration:'Tsawon lokacin karatu',add:'Kara cikin jadawalina',myPlan:'Jadawalin karatuna',empty:'Ba ka da wani darasi a jadawali tukuna.',codingHelp:'Gabatarwa ga koyon shirye-shiryen kwamfuta.',lesson1:'Menene programming?',lesson1Text:'Programming na nufin ba kwamfuta umarni dalla-dalla domin ta yi wani aiki. Ana rubuta umarnin ne da harshen kwamfuta.',lesson2:'Umarninka na farko a Python',lesson2Text:'Umarnin print() yana nuna bayani a kan allo.',practice:'Gwada fahimtarka',practiceText:'Me print("Hello") yake yi?',reveal:'Nuna amsa',answer:'Yana nuna kalmar Hello a kan allo.',home:'Gida',navTutor:'Malami',navQuiz:'Jarabawa',navPlan:'Tsari'}
+};
+function setLang(v){lang=v;const w=words[lang];$('subbrand').textContent=w.sub;$('eyebrow').textContent=w.eyebrow;$('welcome').innerHTML=w.welcome;$('intro').textContent=w.intro;$('toolsTitle').textContent=w.tools;$('tutorTitle').textContent=w.tutor;$('tutorDesc').textContent=w.tutorD;$('quizTitle').textContent=w.quiz;$('quizDesc').textContent=w.quizD;$('plannerTitle').textContent=w.planner;$('plannerDesc').textContent=w.plannerD;$('codingTitle').textContent=w.coding;$('codingDesc').textContent=w.codingD;$('startTitle').textContent=w.start;$('tipTitle').textContent=w.tip;$('tipText').textContent=w.tipText;$('disclaimer').textContent=w.disclaimer;$('tutorHeading').textContent=w.tutor;$('tutorHelp').textContent=w.ask;$('question').placeholder=w.placeholder;$('send').textContent=w.send;$('tutorNote').textContent=w.tutorNote;$('quizHeading').textContent=w.quiz;$('quizHelp').textContent=w.quizHelp;$('nextQ').textContent=w.next;$('plannerHeading').textContent=w.planner;$('plannerHelp').textContent=w.plannerHelp;$('subjectLabel').textContent=w.subject;$('durationLabel').textContent=w.duration;$('addPlan').textContent=w.add;$('myPlan').textContent=w.myPlan;$('codingHeading').textContent=w.coding;$('codingHelp').textContent=w.codingHelp;$('lesson1Title').textContent=w.lesson1;$('lesson1Text').textContent=w.lesson1Text;$('lesson2Title').textContent=w.lesson2;$('lesson2Text').textContent=w.lesson2Text;$('practiceTitle').textContent=w.practice;$('practiceText').textContent=w.practiceText;$('reveal').textContent=w.reveal;$('practiceAnswer').textContent=w.answer;['back1','back2','back3','back4'].forEach(id=>$(id).textContent=w.home);$('navHome').textContent=w.home;$('navTutor').textContent=w.navTutor;$('navQuiz').textContent=w.navQuiz;$('navPlan').textContent=w.navPlan;renderQuiz();renderPlans()}
+$('language').addEventListener('change',e=>setLang(e.target.value));
+function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.nav===id));window.scrollTo(0,0)}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>show(b.dataset.nav));document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>show('home'));
+const responses={
+ computer:{en:'A computer is an electronic device that receives data, processes it according to instructions, stores information and produces results. For example, a phone is a type of computer.',ha:'Kwamfuta na’ura ce ta lantarki da ke karbar bayanai, sarrafa su bisa umarni, adana su, sannan ta fitar da sakamako. Misali, wayar hannu nau’in kwamfuta ce.'},
+ internet:{en:'The internet is a worldwide network that connects computers and other devices so they can exchange information. It supports websites, email, video calls and online learning.',ha:'Intanet babbar hanyar sadarwa ce ta duniya wadda ke hada kwamfutoci da sauran na’urori domin musayar bayanai. Ana amfani da ita wajen yanar gizo, imel, kiran bidiyo da karatun zamani.'},
+ programming:{en:'Programming is the process of writing instructions that tell a computer what to do. Python, JavaScript and Java are examples of programming languages.',ha:'Programming hanya ce ta rubuta umarni da ke gaya wa kwamfuta abin da za ta yi. Python, JavaScript da Java misalai ne na harsunan programming.'},
+ default:{en:'That is a useful question. In this first prototype I can explain basic topics about computers, the internet and programming. Try asking: “What is a computer?” or “What is programming?”',ha:'Tambaya ce mai kyau. A wannan sigar farko zan iya bayanin muhimman batutuwa game da kwamfuta, intanet da programming. Ka gwada tambaya: “Menene kwamfuta?” ko “Menene programming?”'}
+};
+function tutorAnswer(q){let s=q.toLowerCase();let k=s.includes('computer')||s.includes('kwamfuta')?'computer':s.includes('internet')||s.includes('intanet')?'internet':s.includes('program')||s.includes('coding')?'programming':'default';return responses[k][lang]}
+function addMsg(t,who){let d=document.createElement('div');d.className='bubble '+who;d.textContent=t;$('chatlog').appendChild(d);$('chatlog').scrollTop=$('chatlog').scrollHeight}
+function sendQ(q){q=q.trim();if(!q)return;addMsg(q,'user');setTimeout(()=>addMsg(tutorAnswer(q),'bot'),180);$('question').value=''}
+$('send').onclick=()=>sendQ($('question').value);$('question').addEventListener('keydown',e=>{if(e.key==='Enter')sendQ($('question').value)});document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>sendQ(b.dataset.prompt));
+const questions=[
+ {en:'Which part of a computer is often called its “brain”?',ha:'Wane bangare na kwamfuta ake kira “kwakwalwarta”?',a:['Monitor','CPU','Keyboard'],correct:1,why:'The CPU processes instructions and controls many computer operations.'},
+ {en:'What does the internet connect?',ha:'Me intanet yake hadawa?',a:['Only printers','Computers and other devices worldwide','Only televisions'],correct:1,why:'The internet connects devices around the world.'},
+ {en:'Which Python command displays text?',ha:'Wane umarni a Python yake nuna rubutu?',a:['print()','input()','close()'],correct:0,why:'print() displays text or values.'}
+];
+function renderQuiz(){let q=questions[qIndex];$('qCounter').textContent=(lang==='en'?'Question ':'Tambaya ')+(qIndex+1)+(lang==='en'?' of 3':' cikin 3');$('qText').textContent=lang==='en'?q.en:q.ha;$('answers').innerHTML='';$('quizFeedback').innerHTML='';selected=-1;$('nextQ').disabled=true;$('nextQ').textContent=qIndex===2?(lang==='en'?'Finish':'Kammala'):words[lang].next;q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='quiz-option';b.textContent=a;b.onclick=()=>{selected=i;document.querySelectorAll('.quiz-option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('nextQ').disabled=false};$('answers').appendChild(b)})}
+$('nextQ').onclick=()=>{if(selected<0)return;let q=questions[qIndex],ok=selected===q.correct;if(ok)score++;$('quizFeedback').innerHTML='<div class="feedback" style="background:'+(ok?'#e8f5e9':'#fff1e9')+'">'+(ok?(lang==='en'?'Correct! ':'Daidai ne! '):(lang==='en'?'Not quite. ':'Ba daidai ba. '))+q.why+'</div>';if(qIndex<2){$('nextQ').disabled=true;$('nextQ').textContent=lang==='en'?'Continue':'Ci gaba';$('nextQ').onclick=()=>{qIndex++;renderQuiz();$('nextQ').onclick=nextQuiz};}else{$('nextQ').textContent=lang==='en'?'See result':'Duba sakamako';$('nextQ').onclick=()=>{$('qText').textContent=(lang==='en'?'You scored ':'Ka samu ')+score+'/3';$('answers').innerHTML='';$('quizFeedback').textContent=lang==='en'?'Well done. Review the lessons and try again.':'Madalla. Ka sake duba darussa sannan ka sake gwadawa.';$('nextQ').textContent=lang==='en'?'Try again':'Sake gwadawa';$('nextQ').onclick=()=>{qIndex=0;score=0;renderQuiz()}}}};
+function nextQuiz(){qIndex++;renderQuiz();$('nextQ').onclick=()=>{if(selected<0)return;let q=questions[qIndex],ok=selected===q.correct;if(ok)score++;$('quizFeedback').innerHTML='<div class="feedback">'+(ok?'Correct! ':'Not quite. ')+q.why+'</div>';if(qIndex<2){$('nextQ').textContent='Continue';$('nextQ').onclick=nextQuiz}else{$('nextQ').textContent='See result';$('nextQ').onclick=()=>{$('qText').textContent='You scored '+score+'/3';$('answers').innerHTML='';$('quizFeedback').textContent='Review the lessons and try again.';$('nextQ').textContent='Try again';$('nextQ').onclick=()=>{qIndex=0;score=0;renderQuiz()}}}}}
+$('addPlan').onclick=()=>{let s=$('subject').value.trim();if(!s){$('subject').focus();return}let list=JSON.parse(localStorage.getItem('haiPlans')||'[]');list.push({s,m:$('duration').value});localStorage.setItem('haiPlans',JSON.stringify(list));$('subject').value='';renderPlans()};
+function renderPlans(){let list=JSON.parse(localStorage.getItem('haiPlans')||'[]');$('planList').innerHTML='';if(!list.length){$('planList').textContent=words[lang].empty;return}list.forEach((p,i)=>{let d=document.createElement('div');d.className='lesson';d.innerHTML='<strong></strong><p></p>';d.querySelector('strong').textContent=p.s;d.querySelector('p').textContent=p.m+' minutes';let b=document.createElement('button');b.className='secondary';b.textContent=lang==='en'?'Remove':'Cire';b.onclick=()=>{list.splice(i,1);localStorage.setItem('haiPlans',JSON.stringify(list));renderPlans()};d.appendChild(b);$('planList').appendChild(d)})}
+$('reveal').onclick=()=>{$('practiceAnswer').hidden=!$('practiceAnswer').hidden};
+setLang('en');renderQuiz();
+</script>
+</body></html>
