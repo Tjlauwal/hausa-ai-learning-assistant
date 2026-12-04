@@ -23,6 +23,7 @@ export default async (request) => {
 
   try {
     const apiKey = process.env.AI_API_KEY;
+    
     const apiUrl =
       process.env.AI_API_URL ||
       "https://api.openai.com/v1/chat/completions";
