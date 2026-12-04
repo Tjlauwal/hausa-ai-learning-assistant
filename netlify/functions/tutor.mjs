@@ -1,150 +1,132 @@
 
-const headers = {
-  "Content-Type": "application/json",
-  "Cache-Control": "no-store"
-};
-
-const allowedSubjects = [
-  "Mathematics",
-  "English",
-  "Basic Science",
-  "Basic Technology",
-  "Computer Studies",
-  "Computer Science",
-  "Physics",
-  "Chemistry",
-  "Biology",
-  "Civic Education",
-  "Social Studies",
-  "Agricultural Science",
-  "Economics",
-  "Government",
-  "Geography",
-  "Hausa",
-  "Islamic Studies",
-  "Other"
-];
-
 export default async (request) => {
+  const headers = {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type"
+  };
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers
+    });
+  }
+
   if (request.method !== "POST") {
     return new Response(
-      JSON.stringify({ error: "Method not allowed." }),
+      JSON.stringify({ error: "Only POST requests are allowed." }),
       { status: 405, headers }
     );
   }
 
   try {
-    const { question, level, subject, language } =
-      await request.json();
-
-    if (
-      typeof question !== "string" ||
-      question.trim().length < 1 ||
-      question.length > 1200
-    ) {
-      return new Response(
-        JSON.stringify({ error: "Please enter a valid question." }),
-        { status: 400, headers }
-      );
-    }
-
-    if (!["JSS", "SSS"].includes(level)) {
-      return new Response(
-        JSON.stringify({ error: "Invalid school level." }),
-        { status: 400, headers }
-      );
-    }
-
-    if (!allowedSubjects.includes(subject)) {
-      return new Response(
-        JSON.stringify({ error: "Invalid subject." }),
-        { status: 400, headers }
-      );
-    }
-
-    if (!["en", "ha"].includes(language)) {
-      return new Response(
-        JSON.stringify({ error: "Invalid language." }),
-        { status: 400, headers }
-      );
-    }
-
     const apiKey = process.env.AI_API_KEY;
-    const apiUrl = process.env.AI_API_URL;
-    const model = process.env.AI_MODEL;
+    const apiUrl =
+      process.env.AI_API_URL ||
+      "https://api.openai.com/v1/chat/completions";
+    const model =
+      process.env.AI_MODEL || "gpt-4o-mini";
 
-    if (!apiKey || !apiUrl || !model) {
+    if (!apiKey) {
+      throw new Error("AI_API_KEY is missing in Netlify.");
+    }
+
+    const body = await request.json();
+
+    const question = String(
+      body.question || body.prompt || body.message || ""
+    ).trim();
+
+    const subject = String(body.subject || "General Studies");
+    const schoolLevel = String(
+      body.schoolLevel || body.school_level || "Secondary School"
+    );
+    const language = String(
+      body.language || body.responseLanguage || "English"
+    );
+
+    if (!question) {
       return new Response(
-        JSON.stringify({
-          error: "AI service is not configured yet."
-        }),
-        { status: 503, headers }
+        JSON.stringify({ error: "Please enter a question." }),
+        { status: 400, headers }
       );
     }
 
     const systemPrompt = `
-You are Hausa AI Learning Assistant.
+You are Hausa AI Learning Assistant,
+an educational tutor for Nigerian students.
 
-Your role is to help Nigerian secondary school students
-understand their school subjects.
-
-School level: ${level}
+School level: ${schoolLevel}
 Subject: ${subject}
+Response language: ${language}
 
-Respond in ${
-      language === "ha" ? "clear Hausa language" : "clear English"
-    }.
-
-Teaching instructions:
-1. Explain concepts in simple language.
-2. Give practical examples.
-3. Break difficult topics into smaller steps.
-4. Encourage students to think independently.
-5. Provide exercises when appropriate.
-6. Be accurate and educational.
-7. Be respectful and patient.
-8. Never request passwords or private personal information.
-9. If you are unsure of an answer, say so honestly.
+Your responsibilities:
+1. Give accurate educational explanations.
+2. Use language appropriate for secondary school students.
+3. Explain difficult concepts step by step.
+4. Give examples where useful.
+5. Support both English and Hausa.
+6. When Hausa is selected, respond in clear,
+   understandable Hausa.
+7. Encourage learning and independent thinking.
+8. Do not invent facts.
+9. Format answers clearly with headings when useful.
 `;
 
-    const response = await fetch(apiUrl, {
+    const aiResponse = await fetch(apiUrl, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`
+        "Authorization": `Bearer ${apiKey}`,
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({
         model,
         messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: question.trim() }
+          {
+            role: "system",
+            content: systemPrompt
+          },
+          {
+            role: "user",
+            content: question
+          }
         ],
-        temperature: 0.4,
-        max_tokens: 700
+        temperature: 0.4
       })
     });
 
-    if (!response.ok) {
-      console.error("AI provider error:", response.status);
+    const result = await aiResponse.json();
+
+    if (!aiResponse.ok) {
+      console.error("OpenAI error:", result);
 
       return new Response(
         JSON.stringify({
-          error: "The AI service could not respond. Please try again."
+          error: result.error?.message ||
+            "The AI provider rejected the request."
         }),
-        { status: 502, headers }
+        {
+          status: aiResponse.status,
+          headers
+        }
       );
     }
 
-    const result = await response.json();
-    const answer = result.choices?.[0]?.message?.content;
+    const answer =
+      result.choices?.[0]?.message?.content;
 
     if (!answer) {
-      throw new Error("Empty AI response");
+      throw new Error("The AI returned an empty answer.");
     }
 
     return new Response(
       JSON.stringify({ answer }),
-      { status: 200, headers }
+      {
+        status: 200,
+        headers
+      }
     );
 
   } catch (error) {
@@ -152,9 +134,13 @@ Teaching instructions:
 
     return new Response(
       JSON.stringify({
-        error: "Something went wrong. Please try again."
+        error: error.message || "AI service failed."
       }),
-      { status: 500, headers }
+      {
+        status: 500,
+        headers
+      }
     );
   }
 };
+
